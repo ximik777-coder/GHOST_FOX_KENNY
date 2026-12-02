@@ -21,7 +21,7 @@ import java.util.Random;
 
 public class KennyWallpaper extends WallpaperService {
 
-    private static final long FRAME_MS = 40L;
+    private static final long FRAME_MS = 50L;
 
     @Override
     public Engine onCreateEngine() {
@@ -45,6 +45,8 @@ public class KennyWallpaper extends WallpaperService {
 
         private RadialGradient vignette;
         private LinearGradient horizonGlow;
+        private LinearGradient[] auroraGrad;
+        private final Path auroraPath = new Path();
 
         private static final int STAR_COUNT = 120;
         private float[] starX;
@@ -68,22 +70,13 @@ public class KennyWallpaper extends WallpaperService {
         private float[] cometVy;
         private int[] cometLife;
 
-        private int snowCount = 110;
+        private int snowCount = 80;
         private float[] snowX;
         private float[] snowY;
         private float[] snowS;
         private float[] snowR;
 
-        private static final int COL_W = 26;
-        private int colsF;
-        private float[] colYF;
-        private float[] colSpF;
-        private int colsN;
-        private float[] colYN;
-        private float[] colSpN;
-        private static final String GLYPHS = "01KENNY0123456789\uff8a\uff8b\uff7c\uff71\uff73\uff74\uff75\uff76\uff77\uff7b\uff9d\uff81\uff8f\uff97\uff93";
-
-        private int flashLife = 0;
+        private void drawFrame() {
         private int nextFlash = 240;
         private final float[] bolt = new float[64];
         private int boltSegs = 0;
@@ -208,6 +201,17 @@ public class KennyWallpaper extends WallpaperService {
                     0f, h * 0.72f, 0f, h,
                     new int[]{Color.TRANSPARENT, Color.argb(60, 255, 120, 0)},
                     new float[]{0f, 1f}, Shader.TileMode.CLAMP);
+            auroraGrad = new LinearGradient[]{
+                    auroraGradient(h * 0.15f, h * 0.075f, Color.argb(85, 0, 255, 136)),
+                    auroraGradient(h * 0.24f, h * 0.095f, Color.argb(60, 0, 200, 255)),
+                    auroraGradient(h * 0.33f, h * 0.06f, Color.argb(70, 255, 140, 0))
+            };
+        }
+
+        private LinearGradient auroraGradient(float baseY, float amp, int color) {
+            return new LinearGradient(0f, baseY - amp - h * 0.09f, 0f, baseY + amp + h * 0.09f,
+                    new int[]{Color.TRANSPARENT, color, Color.TRANSPARENT},
+                    new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
         }
 
         private void initScene() {
@@ -265,21 +269,6 @@ public class KennyWallpaper extends WallpaperService {
                 respawnSnow(i, true);
             }
 
-            colsF = (w / 13) + 1;
-            colYF = new float[colsF];
-            colSpF = new float[colsF];
-            for (int c = 0; c < colsF; c++) {
-                colYF[c] = rnd.nextFloat() * h;
-                colSpF[c] = 1.2f + rnd.nextFloat() * 2.5f;
-            }
-            colsN = (w / COL_W) + 1;
-            colYN = new float[colsN];
-            colSpN = new float[colsN];
-            for (int c = 0; c < colsN; c++) {
-                colYN[c] = rnd.nextFloat() * h;
-                colSpN[c] = 3.5f + rnd.nextFloat() * 7f;
-            }
-
             sparkX = new float[SPARKS];
             sparkY = new float[SPARKS];
             sparkVx = new float[SPARKS];
@@ -314,8 +303,6 @@ public class KennyWallpaper extends WallpaperService {
                 drawStars(canvas);
                 drawComets(canvas);
                 drawFireflies(canvas);
-                drawMatrixFar(canvas);
-                drawMatrixNear(canvas);
                 drawSnow(canvas);
                 drawSparks(canvas);
                 drawLightning(canvas);
@@ -343,36 +330,31 @@ public class KennyWallpaper extends WallpaperService {
         }
 
         private void drawAurora(Canvas canvas) {
-            ribbon(canvas, h * 0.15f, h * 0.075f, 0.9f, Color.argb(85, 0, 255, 136), (int) tick);
-            ribbon(canvas, h * 0.24f, h * 0.095f, 1.4f, Color.argb(60, 0, 200, 255), (int) tick + 900);
-            ribbon(canvas, h * 0.33f, h * 0.06f, 0.6f, Color.argb(70, 255, 140, 0), (int) tick + 1800);
+            ribbon(canvas, 0, h * 0.15f, h * 0.075f, 0.9f, (int) tick);
+            ribbon(canvas, 1, h * 0.24f, h * 0.095f, 1.4f, (int) tick + 900);
+            ribbon(canvas, 2, h * 0.33f, h * 0.06f, 0.6f, (int) tick + 1800);
         }
 
-        private void ribbon(Canvas canvas, float baseY, float amp, float speed, int color, int t) {
-            float top = baseY - amp - h * 0.09f;
-            float bot = baseY + amp + h * 0.09f;
-            LinearGradient g = new LinearGradient(0f, top, 0f, bot,
-                    new int[]{Color.TRANSPARENT, color, Color.TRANSPARENT},
-                    new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
-            addPaint.setShader(g);
+        private void ribbon(Canvas canvas, int idx, float baseY, float amp, float speed, int t) {
+            addPaint.setShader(auroraGrad[idx]);
             addPaint.setStyle(Paint.Style.STROKE);
             float k1 = t * 0.004f * speed;
             float k2 = t * 0.0016f * speed;
-            Path p = new Path();
-            float step = w / 26f;
+            auroraPath.rewind();
+            float step = w / 14f;
             for (float x = 0; x <= w + step; x += step) {
                 float u = x / w;
                 float y = baseY
                         + (float) Math.sin(k1 + u * 4.2) * amp * 0.7f
                         + (float) Math.sin(k2 + u * 9.1) * amp * 0.3f;
                 if (x == 0) {
-                    p.moveTo(x, y);
+                    auroraPath.moveTo(x, y);
                 } else {
-                    p.lineTo(x, y);
+                    auroraPath.lineTo(x, y);
                 }
             }
             addPaint.setStrokeWidth(h * 0.045f * (0.88f + 0.12f * (float) Math.sin(t * 0.011 + baseY)));
-            canvas.drawPath(p, addPaint);
+            canvas.drawPath(auroraPath, addPaint);
             addPaint.setShader(null);
             addPaint.setStyle(Paint.Style.FILL);
         }
@@ -455,65 +437,6 @@ public class KennyWallpaper extends WallpaperService {
                 addPaint.setColor(Color.argb((int) (45 * pulse),
                         orange ? 255 : 120, orange ? 190 : 255, orange ? 80 : 190));
                 canvas.drawCircle(x, y, 9f, addPaint);
-            }
-        }
-
-        private void drawMatrixFar(Canvas canvas) {
-            paint.setTextSize(11f);
-            for (int c = 0; c < colsF; c++) {
-                colYF[c] += colSpF[c];
-                if (colYF[c] - 6 * 13f > h) {
-                    colYF[c] = 0f;
-                    colSpF[c] = 1.2f + rnd.nextFloat() * 2.5f;
-                }
-                float x = c * 13f + 2f - (xOffset - 0.5f) * w * 0.015f;
-                for (int k = 0; k < 6; k++) {
-                    float y = colYF[c] - k * 13f;
-                    if (y < 0 || y > h) {
-                        continue;
-                    }
-                    int a = Math.max(0, 26 - k * 5);
-                    if (k == 0) {
-                        paint.setColor(Color.argb(90, 0, 255, 150));
-                    } else {
-                        paint.setColor(Color.argb(a, 0, 255, 136));
-                    }
-                    canvas.drawText(String.valueOf(GLYPHS.charAt(rnd.nextInt(GLYPHS.length()))), x, y, paint);
-                }
-            }
-        }
-
-        private void drawMatrixNear(Canvas canvas) {
-            paint.setTextSize(22f);
-            for (int c = 0; c < colsN; c++) {
-                boolean orange = (c % 7) == 3;
-                colYN[c] += colSpN[c];
-                if (colYN[c] - 8 * 24f > h) {
-                    colYN[c] = 0f;
-                    colSpN[c] = 3.5f + rnd.nextFloat() * 7f;
-                }
-                float x = c * COL_W + 4f - (xOffset - 0.5f) * w * 0.03f;
-                for (int k = 0; k < 8; k++) {
-                    float y = colYN[c] - k * 24f;
-                    if (y < 0 || y > h) {
-                        continue;
-                    }
-                    char g = GLYPHS.charAt(rnd.nextInt(GLYPHS.length()));
-                    if (k == 0) {
-                        addPaint.setShader(null);
-                        addPaint.setColor(orange ? Color.argb(90, 255, 170, 40) : Color.argb(80, 120, 255, 180));
-                        canvas.drawCircle(x + 8f, y - 7f, 11f, addPaint);
-                        paint.setColor(Color.argb(230, 255, 255, 255));
-                    } else {
-                        int a = Math.max(0, 60 - k * 8);
-                        if (orange) {
-                            paint.setColor(Color.argb(a, 255, 136, 0));
-                        } else {
-                            paint.setColor(Color.argb(a, 0, 255, 136));
-                        }
-                    }
-                    canvas.drawText(String.valueOf(g), x, y, paint);
-                }
             }
         }
 
