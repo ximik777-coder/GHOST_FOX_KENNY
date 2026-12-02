@@ -31,7 +31,10 @@ echo "downloading $URL"
 curl -fSL --retry 3 --retry-delay 5 -o /tmp/librewolf-portable.zip "$URL"
 
 WORK=$(mktemp -d)
-unzip -q /tmp/librewolf-portable.zip -d "$WORK"
+python3 - "$WORK" <<'PY'
+import sys, zipfile
+zipfile.ZipFile("/tmp/librewolf-portable.zip").extractall(sys.argv[1])
+PY
 
 find "$WORK" -maxdepth 3 -name librewolf.exe -type f > "$WORK/.exe_list" || true
 EXE=$(head -1 "$WORK/.exe_list")
