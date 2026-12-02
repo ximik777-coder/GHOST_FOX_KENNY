@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:;">
+<title>Ghost Fox Kenny</title>
+<style>
+:root {
+  --bg: #000000;
+  --green: #00ff88;
+  --green-dim: #0a3d26;
+  --orange: #ff8800;
+  --orange-dim: #4d2a00;
+  --text: #d8ffe8;
+  --mono: "Cascadia Mono", Consolas, monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; background: var(--bg); overflow: hidden; }
+body { font-family: var(--mono); color: var(--text); }
+
+#rain { position: fixed; inset: 0; z-index: 0; }
+.scanlines {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
+}
+.wrap {
+  position: relative; z-index: 2; height: 100%;
+  display: flex; flex-direction: column; align-items: center;
+}
+header { margin-top: 9vh; text-align: center; }
+header img.logo { width: 220px; height: auto; filter: drop-shadow(0 0 18px rgba(0,255,136,.45)); }
+.tagline {
+  margin-top: 10px; font-size: 11px; letter-spacing: 6px; color: var(--green);
+  opacity: .75; text-transform: uppercase;
+}
+.omnibox {
+  margin-top: 7vh; width: min(680px, 90vw);
+  display: flex; gap: 10px; align-items: stretch;
+}
+#q {
+  flex: 1; background: rgba(0,20,12,.72); color: var(--text);
+  border: 1px solid var(--green-dim); border-radius: 8px;
+  font-family: var(--mono); font-size: 17px; padding: 16px 18px; outline: none;
+  caret-color: var(--orange);
+}
+#q:focus { border-color: var(--green); box-shadow: 0 0 24px rgba(0,255,136,.18); }
+#go {
+  background: rgba(0,20,12,.72); color: var(--orange);
+  border: 1px solid var(--orange-dim); border-radius: 8px;
+  font-family: var(--mono); font-size: 15px; letter-spacing: 3px;
+  padding: 0 26px; cursor: pointer;
+}
+#go:hover { border-color: var(--orange); box-shadow: 0 0 24px rgba(255,136,0,.25); }
+#engine {
+  background: rgba(0,20,12,.72); color: var(--green);
+  border: 1px solid var(--green-dim); border-radius: 8px;
+  font-family: var(--mono); font-size: 12px; padding: 0 10px; outline: none; cursor: pointer;
+}
+.shortcuts { margin-top: 5vh; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.shortcuts a {
+  color: var(--green); text-decoration: none; font-size: 12px; letter-spacing: 2px;
+  border: 1px solid var(--green-dim); border-radius: 6px; padding: 9px 16px;
+  background: rgba(0,14,8,.6);
+}
+.shortcuts a:hover { border-color: var(--green); box-shadow: 0 0 18px rgba(0,255,136,.2); }
+.shortcuts a.or { color: var(--orange); border-color: var(--orange-dim); }
+.shortcuts a.or:hover { border-color: var(--orange); box-shadow: 0 0 18px rgba(255,136,0,.2); }
+
+#kenny {
+  position: fixed; right: 24px; bottom: 18px; z-index: 3;
+  width: 120px; animation: bob 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 14px rgba(255,136,0,.35));
+}
+#kenny:hover { animation-duration: 1s; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+footer {
+  margin-top: auto; padding: 14px 0 16px; font-size: 10px; letter-spacing: 3px;
+  color: #123526; text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div class="scanlines"></div>
+<div class="wrap">
+  <header>
+    <img class="logo" src="../assets/logo.png" alt="GHOST_FOX">
+    <div class="tagline">stealth // private // yours</div>
+  </header>
+
+  <form class="omnibox" id="form">
+    <input id="q" type="text" autocomplete="off" spellcheck="false">
+    <select id="engine" title="Search engine">
+      <option value="ddg">DDG</option>
+      <option value="brave">Brave</option>
+      <option value="startpage">Startpage</option>
+      <option value="mojeek">Mojeek</option>
+      <option value="searx">SearX</option>
+    </select>
+    <button id="go" type="submit">GO ▸</button>
+  </form>
+
+  <div class="shortcuts">
+    <a href="https://duckduckgo.com/">DUCKDUCKGO</a>
+    <a class="or" href="https://www.wikipedia.org/">WIKI</a>
+    <a href="settings.html">GHOST-SHIELD</a>
+  </div>
+
+  <img id="kenny" src="../assets/kenny_orange.png" alt="Kenny" title="Oh my God, they killed Kenny!">
+  <footer>ghost fox kenny // private build // no telemetry</footer>
+</div>
+<script src="start.js"></script>
+</body>
+</html>

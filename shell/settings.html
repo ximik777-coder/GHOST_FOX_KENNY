@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file:;">
+<title>Ghost-Shield — настройки</title>
+<style>
+:root {
+  --bg: #000000; --green: #00ff88; --green-dim: #0a3d26;
+  --orange: #ff8800; --orange-dim: #4d2a00; --text: #d8ffe8;
+  --mono: "Cascadia Mono", Consolas, monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh; background: var(--bg); color: var(--text);
+  font-family: var(--mono); padding: 40px 6vw;
+}
+h1 { color: var(--green); font-size: 20px; letter-spacing: 5px; display: flex; align-items: center; gap: 18px; }
+h1 img { width: 64px; height: auto; filter: drop-shadow(0 0 12px rgba(0,255,136,.5)); }
+.sub { color: var(--orange); font-size: 11px; letter-spacing: 4px; margin: 8px 0 30px; text-transform: uppercase; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card {
+  border: 1px solid var(--green-dim); border-radius: 10px; padding: 18px;
+  background: rgba(0,16,10,.55);
+}
+.card h2 { color: var(--orange); font-size: 13px; letter-spacing: 2px; margin-bottom: 10px; }
+.card p { font-size: 12px; line-height: 1.7; color: #9fd8b8; }
+.kenny-row {
+  margin-top: 34px; display: flex; align-items: center; gap: 26px;
+  border: 1px solid var(--orange-dim); border-radius: 12px; padding: 18px;
+  background: rgba(30,14,0,.35);
+}
+.kenny-row img { width: 110px; animation: dance 1.6s ease-in-out infinite alternate; }
+@keyframes dance { from { transform: rotate(-3deg) translateY(0); } to { transform: rotate(3deg) translateY(-8px); } }
+.kenny-row b { color: var(--orange); letter-spacing: 2px; }
+.kenny-row span { display: block; font-size: 12px; color: #9fd8b8; margin-top: 6px; line-height: 1.7; }
+a.back { display: inline-block; margin-top: 30px; color: var(--green); font-size: 12px; letter-spacing: 2px; text-decoration: none; border: 1px solid var(--green-dim); padding: 10px 18px; border-radius: 6px; }
+a.back:hover { border-color: var(--green); }
+footer { margin-top: 26px; font-size: 10px; letter-spacing: 3px; color: #123526; }
+</style>
+</head>
+<body>
+<h1><img src="../assets/logo.png" alt="GHOST_FOX"> GHOST-SHIELD</h1>
+<div class="sub">анти-трекинг // анти-фингерпринт // ноль телеметрии</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>УСРЕДНЁННЫЙ ОТПЕЧАТОК</h2>
+    <p>Canvas, WebGL, AudioContext, User-Agent, размер окна и часовой пояс
+       подменяются на типовые значения (Resist Fingerprinting + Letterboxing).
+       Ты как все — слиться с толпой.</p>
+  </div>
+  <div class="card">
+    <h2>БЛОКИРОВКА ТРЕКЕРОВ</h2>
+    <p>Tracking Protection, блокировка соц-трекеров, строгие куки (cookieBehavior=5),
+       реферер обрезан до чужих доменов, prefetch и prediction выключены.</p>
+  </div>
+  <div class="card">
+    <h2>НОЛЬ УТЕЧЕК</h2>
+    <p>Телеметрия, Normandy/Shield-эксперименты, Pocket, геолокация, батарея,
+       сенсоры, push-сервис, captive-portal проверки — всё отключено.</p>
+  </div>
+</div>
+
+<div class="kenny-row">
+  <img src="../assets/kenny_dance.jpg" alt="Kenny dances">
+  <div>
+    <b>КЕННИ ОДОБРЯЕТ</b>
+    <span>Профиль Ghost-Shield пересобирается при каждом запуске — настройки нельзя
+          «случайно» сбросить. Kenny мёртв для трекеров. О, Боже, они убили Кенни!
+          …но не ваши данные.</span>
+  </div>
+</div>
+
+<a class="back" href="start.html">◂ НА СТАРТОВУЮ</a>
+<footer>ghost fox kenny // private build // no telemetry</footer>
+</body>
+</html>
