@@ -182,8 +182,14 @@ int wmain(void)
         for (i = 0; i < sizeof(need) / sizeof(need[0]); i++) {
             wchar_t p[GF_MAX_PATH];
             gf_join(p, GF_MAX_PATH, g_base, need[i]);
-            if (!gf_exists(p))
-                gf_fatal(L"Ядро LibreWolf установлено не полностью: отсутствует %ls. Распакуй ВЕСЬ архив LibreWolf внутрь папки core, вместе со всеми файлами и подпапками.", need[i]);
+            if (!gf_exists(p)) {
+                wchar_t msg[GF_MAX_PATH * 2];
+                _snwprintf(msg, sizeof(msg) / sizeof(msg[0]) - 1,
+                           L"Ядро LibreWolf установлено не полностью: отсутствует %ls. Распакуй ВЕСЬ архив LibreWolf внутрь папки core, вместе со всеми файлами и подпапками.",
+                           need[i]);
+                msg[sizeof(msg) / sizeof(msg[0]) - 1] = 0;
+                gf_fatal(msg);
+            }
         }
     }
 
