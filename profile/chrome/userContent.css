@@ -1,0 +1,4 @@
+/* GHOST FOX KENNY — dark styling for internal pages */
+@-moz-document url-prefix(about:) {
+  :root { color-scheme: dark !important; }
+}
