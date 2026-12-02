@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+CORE="core"
+
+if [ -f "$CORE/librewolf.exe" ] && [ -f "$CORE/libxul.dll" ]; then
+  echo "LibreWolf core already present, skipping download"
+  exit 0
+fi
+
+API="https://gitlab.com/api/v4/projects/librewolf-community%2Fbrowser%2Fbsys6/releases/permalink/latest"
+
+URL=$(python3 - "$API" <<'PY'
+import json, sys, urllib.request
+req = urllib.request.Request(sys.argv[1], headers={"User-Agent": "ghost-fox-kenny-ci"})
+with urllib.request.urlopen(req, timeout=60) as r:
+    data = json.load(r)
+links = data.get("assets", {}).get("links", [])
+for l in links:
+    name = l.get("name", "")
+    if name.endswith("windows-x86_64-portable.zip"):
+        print(l["direct_asset_url"])
+        break
+else:
+    raise SystemExit("no windows-x86_64-portable.zip asset in latest LibreWolf release")
+PY
+)
+
+echo "downloading $URL"
+curl -fSL --retry 3 --retry-delay 5 -o /tmp/librewolf-portable.zip "$URL"
+
+WORK=$(mktemp -d)
+unzip -q /tmp/librewolf-portable.zip -d "$WORK"
+
+EXE=$(find "$WORK" -maxdepth 3 -name librewolf.exe -type f | head -1)
+if [ -z "$EXE" ]; then
+  echo "ERROR: librewolf.exe not found inside the portable zip" >&2
+  exit 1
+fi
+SRC=$(dirname "$EXE")
+
+rm -rf "$CORE"
+mkdir -p "$CORE"
+cp -a "$SRC"/. "$CORE"/
+
+test -f "$CORE/librewolf.exe"
+test -f "$CORE/libxul.dll"
+test -f "$CORE/omni.ja"
+
+rm -rf "$WORK" /tmp/librewolf-portable.zip
+echo "LibreWolf core unpacked into core/"
