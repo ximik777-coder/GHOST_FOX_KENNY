@@ -51,11 +51,6 @@ header img.logo { width: 220px; height: auto; filter: drop-shadow(0 0 18px rgba(
   padding: 0 26px; cursor: pointer;
 }
 #go:hover { border-color: var(--orange); box-shadow: 0 0 24px rgba(255,136,0,.25); }
-#engine {
-  background: rgba(0,20,12,.72); color: var(--green);
-  border: 1px solid var(--green-dim); border-radius: 8px;
-  font-family: var(--mono); font-size: 12px; padding: 0 10px; outline: none; cursor: pointer;
-}
 .shortcuts { margin-top: 5vh; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
 .shortcuts a {
   color: var(--green); text-decoration: none; font-size: 12px; letter-spacing: 2px;
@@ -90,18 +85,11 @@ footer {
 
   <form class="omnibox" id="form">
     <input id="q" type="text" autocomplete="off" spellcheck="false">
-    <select id="engine" title="Search engine">
-      <option value="ddg">DDG</option>
-      <option value="brave">Brave</option>
-      <option value="startpage">Startpage</option>
-      <option value="mojeek">Mojeek</option>
-      <option value="searx">SearX</option>
-    </select>
     <button id="go" type="submit">GO ▸</button>
   </form>
 
   <div class="shortcuts">
-    <a href="https://duckduckgo.com/">DUCKDUCKGO</a>
+    <a href="https://search.brave.com/">BRAVE</a>
     <a class="or" href="https://www.wikipedia.org/">WIKI</a>
     <a href="settings.html">GHOST-SHIELD</a>
   </div>
