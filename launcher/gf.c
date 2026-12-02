@@ -31,7 +31,7 @@ static void gf_log(const wchar_t *fmt, ...)
     f = _wfopen(g_log, L"a, ccs=UTF-8");
     if (!f)
         return;
-    fwprintf(f, L"%s", stamp);
+    fwprintf(f, L"%ls", stamp);
     va_start(args, fmt);
     vfwprintf(f, fmt, args);
     va_end(args);
@@ -41,7 +41,7 @@ static void gf_log(const wchar_t *fmt, ...)
 
 static void gf_fatal(const wchar_t *text)
 {
-    gf_log(L"fatal: %s", text);
+    gf_log(L"fatal: %ls", text);
     MessageBoxW(NULL, text, L"Ghost Fox Kenny", MB_ICONERROR | MB_OK);
     ExitProcess(1);
 }
@@ -182,11 +182,11 @@ int wmain(void)
     if (!AssignProcessToJobObject(job, pi.hProcess))
         gf_log(L"warning: AssignProcessToJobObject failed err=%lu", GetLastError());
     gf_log(L"browser pid %lu attached to job object", (unsigned long)pi.dwProcessId);
-    if (pi.hThread)
-        CloseHandle(pi.hThread);
 
     if (ResumeThread(pi.hThread) == (DWORD)-1)
         gf_fatal(L"cannot resume browser process.");
+    if (pi.hThread)
+        CloseHandle(pi.hThread);
 
     WaitForSingleObject(pi.hProcess, INFINITE);
     GetExitCodeProcess(pi.hProcess, &exit_code);
