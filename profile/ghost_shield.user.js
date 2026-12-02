@@ -79,3 +79,4 @@ user_pref("browser.aboutwelcome.enabled", false);
 user_pref("browser.aboutConfig.showWarning", false);
 user_pref("media.gmp-gmpopenh264.enabled", false);
 user_pref("media.gmp-widevinecdm.enabled", false);
+user_pref("browser.launcherProcess.enabled", false);
