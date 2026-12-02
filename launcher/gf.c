@@ -54,7 +54,11 @@ static BOOL gf_exists(const wchar_t *p)
 
 static void gf_join(wchar_t *out, size_t n, const wchar_t *a, const wchar_t *b)
 {
-    _snwprintf(out, n, L"%s\\%s", a, b);
+    size_t len = wcslen(a);
+    if (len && a[len - 1] == L'\\')
+        _snwprintf(out, n, L"%s%s", a, b);
+    else
+        _snwprintf(out, n, L"%s\\%s", a, b);
     out[n - 1] = 0;
 }
 
@@ -136,7 +140,7 @@ static void gf_write_distribution(void)
     }
     fwprintf(f, L"[Global]\n");
     fwprintf(f, L"id=ghostfoxkenny\n");
-    fwprintf(f, L"version=1.3\n");
+    fwprintf(f, L"version=1.4\n");
     fwprintf(f, L"about=GHOST_FOX KENNY\n");
     fwprintf(f, L"\n[Preferences]\n");
     fwprintf(f, L"app.distribution=ghostfoxkenny\n");
@@ -216,13 +220,19 @@ int wmain(void)
             gf_log(L"warning: profile is locked, another LibreWolf instance may be running (zombie process?)");
     }
 
-    job = CreateJobObjectW(NULL, L"GhostFox_Kenny_Job");
-    if (!job)
-        gf_fatal(L"CreateJobObject failed.");
-    ZeroMemory(&ext, sizeof(ext));
-    ext.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-    if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, &ext, sizeof(ext)))
-        gf_fatal(L"SetInformationJobObject failed.");
+    job = NULL;
+    if (GetEnvironmentVariableW(L"KENNY_NO_JOB", NULL, 0) == 0) {
+        job = CreateJobObjectW(NULL, L"GhostFox_Kenny_Job");
+        if (!job)
+            gf_fatal(L"CreateJobObject failed.");
+        ZeroMemory(&ext, sizeof(ext));
+        ext.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        if (!SetInformationJobObject(job, JobObjectExtendedLimitInformation, &ext, sizeof(ext)))
+            gf_fatal(L"SetInformationJobObject failed.");
+        gf_log(L"job object: enabled");
+    } else {
+        gf_log(L"job object: DISABLED by KENNY_NO_JOB=1 (debug mode)");
+    }
 
     _snwprintf(cmdline, sizeof(cmdline) / sizeof(cmdline[0]) - 1,
                L"\"%s\" -no-remote -profile \"%s\"", core_exe, profile);
@@ -234,9 +244,10 @@ int wmain(void)
                         CREATE_SUSPENDED, NULL, g_base, &si, &pi))
         gf_fatal(L"cannot start core\\librewolf.exe (antivirus may block it).");
 
-    if (!AssignProcessToJobObject(job, pi.hProcess))
+    if (job && !AssignProcessToJobObject(job, pi.hProcess))
         gf_log(L"warning: AssignProcessToJobObject failed err=%lu", GetLastError());
-    gf_log(L"browser pid %lu attached to job object", (unsigned long)pi.dwProcessId);
+    gf_log(L"browser pid %lu started%s", (unsigned long)pi.dwProcessId,
+           job ? L" (attached to job object)" : L" (no job, debug mode)");
 
     if (ResumeThread(pi.hThread) == (DWORD)-1)
         gf_fatal(L"cannot resume browser process.");
@@ -245,10 +256,24 @@ int wmain(void)
 
     WaitForSingleObject(pi.hProcess, INFINITE);
     GetExitCodeProcess(pi.hProcess, &exit_code);
-    TerminateJobObject(job, 0);
-    gf_log(L"browser exited (%lu), job object terminated, zero trace", exit_code);
+    if (job)
+        TerminateJobObject(job, 0);
+    gf_log(L"browser exited (%lu), zero trace", exit_code);
+    {
+        static const wchar_t *const pfiles[] = {
+            L"compatibility.ini", L"prefs.js", L"parent.lock", L".startup-incomplete"
+        };
+        size_t i;
+        for (i = 0; i < sizeof(pfiles) / sizeof(pfiles[0]); i++) {
+            wchar_t p[GF_MAX_PATH];
+            gf_join(p, GF_MAX_PATH, profile, pfiles[i]);
+            gf_log(L"profile %ls: %ls", pfiles[i],
+                   gf_exists(p) ? L"present" : L"absent");
+        }
+    }
     CloseHandle(pi.hProcess);
-    CloseHandle(job);
+    if (job)
+        CloseHandle(job);
     gf_log(L"==== Ghost Fox Kenny shutdown ====");
     if (mu)
         CloseHandle(mu);
