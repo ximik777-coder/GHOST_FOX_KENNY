@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -euxo pipefail
 cd "$(dirname "$0")/.."
 
 CORE="core"
@@ -48,9 +48,9 @@ rm -rf "$CORE"
 mkdir -p "$CORE"
 cp -a "$SRC"/. "$CORE"/
 
-test -f "$CORE/librewolf.exe"
-test -f "$CORE/libxul.dll"
-test -f "$CORE/omni.ja"
+test -f "$CORE/librewolf.exe" || { echo "ERROR: core/librewolf.exe missing after copy" >&2; exit 1; }
+test -f "$CORE/libxul.dll" || { echo "ERROR: core/libxul.dll missing after copy" >&2; exit 1; }
+test -f "$CORE/omni.ja" || { echo "ERROR: core/omni.ja missing after copy" >&2; exit 1; }
 
 rm -rf "$WORK" /tmp/librewolf-portable.zip
 echo "LibreWolf core unpacked into core/"
