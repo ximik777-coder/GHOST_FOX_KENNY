@@ -140,7 +140,7 @@ static void gf_write_distribution(void)
     }
     fwprintf(f, L"[Global]\n");
     fwprintf(f, L"id=ghostfoxkenny\n");
-    fwprintf(f, L"version=1.4\n");
+    fwprintf(f, L"version=1.5\n");
     fwprintf(f, L"about=GHOST_FOX KENNY\n");
     fwprintf(f, L"\n[Preferences]\n");
     fwprintf(f, L"app.distribution=ghostfoxkenny\n");
@@ -246,7 +246,7 @@ int wmain(void)
 
     if (job && !AssignProcessToJobObject(job, pi.hProcess))
         gf_log(L"warning: AssignProcessToJobObject failed err=%lu", GetLastError());
-    gf_log(L"browser pid %lu started%s", (unsigned long)pi.dwProcessId,
+    gf_log(L"browser pid %lu started%ls", (unsigned long)pi.dwProcessId,
            job ? L" (attached to job object)" : L" (no job, debug mode)");
 
     if (ResumeThread(pi.hThread) == (DWORD)-1)
@@ -254,10 +254,44 @@ int wmain(void)
     if (pi.hThread)
         CloseHandle(pi.hThread);
 
-    WaitForSingleObject(pi.hProcess, INFINITE);
-    GetExitCodeProcess(pi.hProcess, &exit_code);
-    if (job)
+    if (job) {
+        HANDLE iocp = CreateIoCompletionPort(INVALID_HANDLE_VALUE, NULL, 0, 1);
+        JOBOBJECT_ASSOCIATE_COMPLETION_PORT acp;
+        if (iocp) {
+            acp.CompletionKey = job;
+            acp.CompletionPort = iocp;
+            if (!SetInformationJobObject(job, JobObjectAssociateCompletionPortInformation,
+                                         &acp, sizeof(acp))) {
+                gf_log(L"warning: cannot bind job completion port err=%lu", GetLastError());
+                CloseHandle(iocp);
+                iocp = NULL;
+            }
+        } else {
+            gf_log(L"warning: CreateIoCompletionPort failed err=%lu", GetLastError());
+        }
+        if (iocp) {
+            DWORD msg = 0;
+            ULONG_PTR key = 0;
+            OVERLAPPED *ov = NULL;
+            gf_log(L"waiting for all browser processes to exit (launcher-aware)");
+            for (;;) {
+                if (!GetQueuedCompletionStatus(iocp, &msg, &key, &ov, INFINITE)) {
+                    gf_log(L"warning: completion port wait failed err=%lu", GetLastError());
+                    break;
+                }
+                if (msg == JOB_OBJECT_MSG_ACTIVE_PROCESS_ZERO)
+                    break;
+            }
+            CloseHandle(iocp);
+        } else {
+            WaitForSingleObject(pi.hProcess, INFINITE);
+        }
+        GetExitCodeProcess(pi.hProcess, &exit_code);
         TerminateJobObject(job, 0);
+    } else {
+        WaitForSingleObject(pi.hProcess, INFINITE);
+        GetExitCodeProcess(pi.hProcess, &exit_code);
+    }
     gf_log(L"browser exited (%lu), zero trace", exit_code);
     {
         static const wchar_t *const pfiles[] = {
