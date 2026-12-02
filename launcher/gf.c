@@ -136,7 +136,7 @@ static void gf_write_distribution(void)
     }
     fwprintf(f, L"[Global]\n");
     fwprintf(f, L"id=ghostfoxkenny\n");
-    fwprintf(f, L"version=1.2\n");
+    fwprintf(f, L"version=1.3\n");
     fwprintf(f, L"about=GHOST_FOX KENNY\n");
     fwprintf(f, L"\n[Preferences]\n");
     fwprintf(f, L"app.distribution=ghostfoxkenny\n");
@@ -174,9 +174,8 @@ int wmain(void)
 
     {
         static const wchar_t *const need[] = {
-            L"core\\libxul.dll",
-            L"core\\omni.ja",
-            L"core\\browser\\omni.ja"
+            L"core\\xul.dll",
+            L"core\\omni.ja"
         };
         size_t i;
         for (i = 0; i < sizeof(need) / sizeof(need[0]); i++) {
