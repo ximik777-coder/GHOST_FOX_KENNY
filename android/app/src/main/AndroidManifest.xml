@@ -10,6 +10,15 @@
         android:icon="@drawable/bg_fox"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".KennyWallpaper"
             android:permission="android.permission.BIND_WALLPAPER"
