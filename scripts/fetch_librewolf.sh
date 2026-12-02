@@ -33,7 +33,8 @@ curl -fSL --retry 3 --retry-delay 5 -o /tmp/librewolf-portable.zip "$URL"
 WORK=$(mktemp -d)
 unzip -q /tmp/librewolf-portable.zip -d "$WORK"
 
-EXE=$(find "$WORK" -maxdepth 3 -name librewolf.exe -type f | head -1)
+find "$WORK" -maxdepth 3 -name librewolf.exe -type f > "$WORK/.exe_list" || true
+EXE=$(head -1 "$WORK/.exe_list")
 if [ -z "$EXE" ]; then
   echo "ERROR: librewolf.exe not found inside the portable zip" >&2
   exit 1
