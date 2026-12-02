@@ -76,7 +76,7 @@ public class KennyWallpaper extends WallpaperService {
         private float[] snowS;
         private float[] snowR;
 
-        private void drawFrame() {
+        private int flashLife = 0;
         private int nextFlash = 240;
         private final float[] bolt = new float[64];
         private int boltSegs = 0;
