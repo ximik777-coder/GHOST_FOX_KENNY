@@ -36,10 +36,17 @@ import sys, zipfile
 zipfile.ZipFile("/tmp/librewolf-portable.zip").extractall(sys.argv[1])
 PY
 
-find "$WORK" -maxdepth 3 -name librewolf.exe -type f > "$WORK/.exe_list" || true
-EXE=$(head -1 "$WORK/.exe_list")
+find "$WORK" -name librewolf.exe -type f > "$WORK/.exe_list" || true
+EXE=""
+while read -r cand; do
+  if [ -f "$(dirname "$cand")/libxul.dll" ]; then
+    EXE="$cand"
+    break
+  fi
+done < "$WORK/.exe_list"
 if [ -z "$EXE" ]; then
-  echo "ERROR: librewolf.exe not found inside the portable zip" >&2
+  echo "ERROR: no librewolf.exe with libxul.dll next to it in the zip; tree:" >&2
+  find "$WORK" -maxdepth 3 >&2 || true
   exit 1
 fi
 SRC=$(dirname "$EXE")
