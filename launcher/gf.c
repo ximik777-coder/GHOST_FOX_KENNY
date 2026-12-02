@@ -119,6 +119,31 @@ static void gf_write_home_prefs(const wchar_t *template_path, const wchar_t *use
     fclose(out);
 }
 
+static void gf_write_distribution(void)
+{
+    wchar_t dir[GF_MAX_PATH], file[GF_MAX_PATH];
+    FILE *f;
+
+    gf_join(dir, GF_MAX_PATH, g_base, L"core\\distribution");
+    CreateDirectoryW(dir, NULL);
+    gf_join(file, GF_MAX_PATH, dir, L"distribution.ini");
+    if (gf_exists(file))
+        return;
+    f = _wfopen(file, L"w, ccs=UTF-8");
+    if (!f) {
+        gf_log(L"warning: cannot write core\\distribution\\distribution.ini");
+        return;
+    }
+    fwprintf(f, L"[Global]\n");
+    fwprintf(f, L"id=ghostfoxkenny\n");
+    fwprintf(f, L"version=1.2\n");
+    fwprintf(f, L"about=GHOST_FOX KENNY\n");
+    fwprintf(f, L"\n[Preferences]\n");
+    fwprintf(f, L"app.distribution=ghostfoxkenny\n");
+    fclose(f);
+    gf_log(L"branding: distribution.ini written");
+}
+
 int wmain(void)
 {
     wchar_t exe[GF_MAX_PATH], drive[8], dir[GF_MAX_PATH];
@@ -137,6 +162,7 @@ int wmain(void)
     gf_join(g_log, GF_MAX_PATH, g_base, L"kenny.log");
 
     gf_log(L"==== Ghost Fox Kenny started ====");
+    gf_log(L"base dir: %ls", g_base);
 
     mu = CreateMutexW(NULL, TRUE, L"Local\\GhostFoxKennySingle");
     if (mu && GetLastError() == ERROR_ALREADY_EXISTS)
@@ -145,6 +171,27 @@ int wmain(void)
     gf_join(core_exe, GF_MAX_PATH, g_base, L"core\\librewolf.exe");
     if (!gf_exists(core_exe))
         gf_fatal(L"core\\librewolf.exe not found. Unpack LibreWolf portable INTO the core folder (see INSTALL.txt).");
+
+    {
+        static const wchar_t *const need[] = {
+            L"core\\libxul.dll",
+            L"core\\omni.ja",
+            L"core\\browser\\omni.ja"
+        };
+        size_t i;
+        for (i = 0; i < sizeof(need) / sizeof(need[0]); i++) {
+            wchar_t p[GF_MAX_PATH];
+            gf_join(p, GF_MAX_PATH, g_base, need[i]);
+            if (!gf_exists(p)) {
+                wchar_t msg[GF_MAX_PATH * 2];
+                _snwprintf(msg, sizeof(msg) / sizeof(msg[0]) - 1,
+                           L"Ядро LibreWolf установлено не полностью: отсутствует %ls. Распакуй ВЕСЬ архив LibreWolf внутрь папки core, вместе со всеми файлами и подпапками.",
+                           need[i]);
+                msg[sizeof(msg) / sizeof(msg[0]) - 1] = 0;
+                gf_fatal(msg);
+            }
+        }
+    }
 
     gf_join(profile, GF_MAX_PATH, g_base, L"profile");
     CreateDirectoryW(profile, NULL);
@@ -160,7 +207,15 @@ int wmain(void)
     if (!gf_exists(shell_html))
         gf_fatal(L"shell\\start.html not found next to kenny.exe.");
     gf_write_home_prefs(template_js, user_js, shell_html);
+    gf_write_distribution();
     gf_log(L"ghost shield profile prepared");
+
+    {
+        wchar_t plock[GF_MAX_PATH];
+        gf_join(plock, GF_MAX_PATH, profile, L"parent.lock");
+        if (gf_exists(plock))
+            gf_log(L"warning: profile is locked, another LibreWolf instance may be running (zombie process?)");
+    }
 
     job = CreateJobObjectW(NULL, L"GhostFox_Kenny_Job");
     if (!job)
@@ -172,6 +227,7 @@ int wmain(void)
 
     _snwprintf(cmdline, sizeof(cmdline) / sizeof(cmdline[0]) - 1,
                L"\"%s\" -no-remote -profile \"%s\"", core_exe, profile);
+    gf_log(L"cmd: %ls", cmdline);
     ZeroMemory(&si, sizeof(si));
     si.cb = sizeof(si);
     ZeroMemory(&pi, sizeof(pi));

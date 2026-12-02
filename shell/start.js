@@ -49,17 +49,10 @@
   window.addEventListener("resize", resize);
   setInterval(draw, 55);
 
-  var ENGINES = {
-    ddg: "https://duckduckgo.com/?q=",
-    brave: "https://search.brave.com/search?q=",
-    startpage: "https://www.startpage.com/sp/search?query=",
-    mojeek: "https://www.mojeek.com/search?q=",
-    searx: "https://searx.be/search?q="
-  };
+  var BRAVE_SEARCH = "https://search.brave.com/search?q=";
 
   var form = document.getElementById("form");
   var q = document.getElementById("q");
-  var engine = document.getElementById("engine");
 
   function looksLikeUrl(s) {
     return /^[a-z]+:\/\//i.test(s) || /^localhost(:\d+)?(\/|$)/i.test(s) ||
@@ -75,7 +68,7 @@
     if (looksLikeUrl(text)) {
       target = /^[a-z]+:\/\//i.test(text) ? text : "https://" + text;
     } else {
-      target = ENGINES[engine.value] + encodeURIComponent(text);
+      target = BRAVE_SEARCH + encodeURIComponent(text);
     }
     window.location.href = target;
   });

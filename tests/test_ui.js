@@ -35,6 +35,10 @@ check("assets/kenny_orange.png exists", fs.existsSync(path.join(root, "assets", 
 check("assets/kenny_dance.jpg exists", fs.existsSync(path.join(root, "assets", "kenny_dance.jpg")));
 
 check("start.js has strict mode", /"use strict"/.test(startJs));
+check("search uses Brave", /search\.brave\.com\/search\?q=/.test(startJs));
+check("no other engines (only Brave)", !/duckduckgo\.com\/\?q=|startpage\.com|mojeek\.com|searx\.be/i.test(startJs + startHtml));
+check("engine selector removed", !/<select/i.test(startHtml));
+check("app icon exists", fs.existsSync(path.join(root, "assets", "kenny.ico")));
 check("no external CDN scripts (privacy)", !/https?:\/\/[^"']*\.(js|css)/i.test(startHtml + settingsHtml));
 check("no external fonts (privacy)", !/fonts\.googleapis|fonts\.gstatic/i.test(startHtml + settingsHtml));
 
