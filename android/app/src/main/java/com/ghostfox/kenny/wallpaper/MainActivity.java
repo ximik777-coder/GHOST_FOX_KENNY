@@ -7,7 +7,6 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
@@ -49,7 +48,7 @@ public class MainActivity extends Activity {
         logo.setGravity(Gravity.CENTER);
 
         TextView sub = new TextView(this);
-        sub.setText("живые обои · матрица · снег · северное сияние");
+        sub.setText("живые видео-обои · волк · северное сияние");
         sub.setTextSize(13f);
         sub.setTypeface(Typeface.MONOSPACE);
         sub.setTextColor(Color.rgb(255, 136, 0));
@@ -77,7 +76,7 @@ public class MainActivity extends Activity {
         status.setPadding(0, dp(24), 0, 0);
 
         TextView hint = new TextView(this);
-        hint.setText("Если Xiaomi не применил обои:\nНастройки → Обои → «Живые обои»\n→ выбрать GHOST FOX KENNY.\n\nЕсли экран станет чёрным через время —\nв «Питание и производительность» убери\nэкономию батареи для этого приложения.");
+        hint.setText("Видео зациклено и играет без звука.\nЕсли Xiaomi тормозит или гасит обои:\n«Питание и производительность» →\nубери экономию батареи для приложения.\n\nВернуться на старые обои можно\nв «Настройки → Обои → Живые обои».");
         hint.setTextSize(12f);
         hint.setTypeface(Typeface.MONOSPACE);
         hint.setTextColor(Color.rgb(160, 160, 160));
@@ -109,7 +108,7 @@ public class MainActivity extends Activity {
         try {
             WallpaperManager wm = WallpaperManager.getInstance(this);
             ComponentName cur = wm.getWallpaperInfo() != null ? wm.getWallpaperInfo().getComponent() : null;
-            ComponentName mine = new ComponentName(this, KennyWallpaper.class);
+            ComponentName mine = new ComponentName(this, VideoWallpaper.class);
             return mine.equals(cur);
         } catch (Exception e) {
             return false;
@@ -117,7 +116,7 @@ public class MainActivity extends Activity {
     }
 
     private void openWallpaperPicker() {
-        ComponentName me = new ComponentName(this, KennyWallpaper.class);
+        ComponentName me = new ComponentName(this, VideoWallpaper.class);
         try {
             Intent i = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
             i.putExtra(WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, me);

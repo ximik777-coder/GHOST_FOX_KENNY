@@ -20,7 +20,7 @@
         </activity>
 
         <service
-            android:name=".KennyWallpaper"
+            android:name=".VideoWallpaper"
             android:permission="android.permission.BIND_WALLPAPER"
             android:exported="true">
             <intent-filter>
